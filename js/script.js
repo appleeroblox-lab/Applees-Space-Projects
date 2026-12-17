@@ -1,7 +1,6 @@
 "use strict";
 
 (() => {
-  // Deploy the optional Worker below and paste its HTTPS /stats URL here.
   const STATS_ENDPOINT = "./stats.json";
   const REFRESH_MS = 45000;
 
@@ -9,7 +8,7 @@
     {
       placeId: "135329454168418",
       name: "The Zero Gravity 2",
-      image: "images/TZG2_Page.png",
+      image: "images/TZG2_Page.webp",
       status: "development",
       description: "The next chapter in space exploration. New worlds, new possibilities, a bigger universe.",
       url: "https://www.roblox.com/games/135329454168418/The-Zero-Gravity-2"
@@ -17,7 +16,7 @@
     {
       placeId: "103215463627191",
       name: "The Zero Gravity",
-      image: "images/TZG_Page.png",
+      image: "images/TZG_Page.webp",
       status: "public",
       description: "Head into space and discover the universe in the original The Zero Gravity experience.",
       url: "https://www.roblox.com/games/103215463627191/The-Zero-Gravity"
@@ -25,10 +24,18 @@
     {
       placeId: "132650472829217",
       name: "Text To Speech Test",
-      image: "images/TTS_Test.png",
+      image: "images/TTS_Test.webp",
       status: "public",
       description: "An experimental playground for text to speech. Turn your words into something you can hear.",
       url: "https://www.roblox.com/games/132650472829217/Text-To-Speech-Test"
+    },
+    {
+      placeId: "web",
+      name: "The Zero Gravity Web Edition",
+      image: "images/web.webp",
+      status: "public",
+      description: "Fly between planets on your own or explore with friends in your browser.",
+      url: "https://applees-tzg-web-edition.space/"
     }
   ];
 
@@ -59,7 +66,7 @@
   }
 
   function navigate() {
-    const routes = ["home", "games", "about"];
+    const routes = ["home", "games", "about", "contact", "privacy", "terms"];
     let route = location.hash.replace(/^#\/?/, "");
 
     if (route === "content") {
@@ -83,7 +90,7 @@
     document.body.dataset.page = route;
 
     const prefix = route === "home" ? "" : `${route[0].toUpperCase()}${route.slice(1)} — `;
-    document.title = `${prefix}Applee's Space Projects`;
+    document.title = `${prefix}Applee Studios`;
 
     if (!firstNavigation) {
       window.scrollTo(0, 0);
@@ -96,52 +103,35 @@
     firstNavigation = false;
   }
 
+  const toggle = document.querySelector("#toggle");
+  const options = document.querySelector("#options");
+  toggle.addEventListener("click", () => {
+    options.hidden = !options.hidden;
+    toggle.setAttribute("aria-expanded", String(!options.hidden));
+    if (!options.hidden) search.focus();
+  });
+
   function createCard(project) {
     const card = document.createElement("article");
     const development = project.status === "development";
-
-    card.className = "game-card glass";
-
-    // All interpolated content here comes from the fixed project list above.
+    const action = development ? "View" : "Play";
+    const platform = project.placeId === "web"
+      ? '<span>◎ Web</span><span>Stats unavailable</span>'
+      : `<span><i aria-hidden="true"></i>Roblox</span>
+         <span><b data-stat="playing">—</b> Playing</span>
+         <span><b data-stat="visits">—</b> Visits</span>
+         <span><b data-stat="approval">—</b> Approval</span>`;
     card.innerHTML = `
-      <img class="thumbnail" src="${project.image}" alt="${project.name} game artwork" loading="lazy" width="640" height="360">
-
-      <div class="game-body">
-        <span class="badge ${development ? "development" : ""}">
-          ${development ? "In Development" : "Public"}
-        </span>
-
-        <h2>${project.name}</h2>
-        <p class="byline">By <span class="pink">Applee</span></p>
-        <p class="description">${project.description}</p>
-
-        <dl class="stats">
-          <div>
-            <dt>Playing now</dt>
-            <dd data-stat="playing" class="unavailable">Unavailable</dd>
-          </div>
-
-          <div>
-            <dt>Visits</dt>
-            <dd data-stat="visits" class="unavailable">Unavailable</dd>
-          </div>
-
-          <div>
-            <dt>Approval</dt>
-            <dd data-stat="approval" class="unavailable">Unavailable</dd>
-          </div>
-        </dl>
-
-        <div class="card-bottom">
-          <span class="votes">Likes: unavailable</span>
-
-          <a class="play ${development ? "view" : ""}" href="${project.url}" target="_blank" rel="noopener noreferrer" aria-label="${development ? "View" : "Play"} ${project.name} on Roblox">
-            ${development ? "View ↗" : "▶ Play"}
-          </a>
+      <img src="${project.image}" alt="" loading="lazy">
+      <div>
+        <div class="title"><h2>${project.name}</h2>
+          <span class="badge ${development ? 'gray' : ''}">${development ? 'In Development' : 'Public'}</span>
         </div>
+        <p>${project.description}</p>
+        <div class="metrics">${platform}</div>
+        ${project.placeId === "web" ? "" : '<details><summary>Votes</summary><span class="votes"></span></details>'}
       </div>
-    `;
-
+      <a class="btn ${development ? 'gray' : ''}" href="${project.url}" target="_blank" rel="noopener noreferrer" aria-label="${action} ${project.name}">${action} ${development ? '›' : '→'}</a>`;
     cards.set(project.placeId, card);
     return card;
   }
@@ -186,13 +176,14 @@
     document.querySelector("#result-count").textContent = `${visible} ${visible === 1 ? "project" : "projects"}`;
   }
 
-  function renderStats() {
+  function renderStats(timestamp) {
     let total = 0;
     let allAvailable = true;
     let anyAvailable = false;
 
     projects.forEach(project => {
       const card = cards.get(project.placeId);
+      if (project.placeId === "web") return;
       const data = stats.get(project.placeId) || {};
 
       const validVotes = isCount(data.upVotes) && isCount(data.downVotes);
@@ -213,7 +204,7 @@
       card.querySelectorAll("[data-stat]").forEach(element => {
         const key = element.dataset.stat;
 
-        element.textContent = values[key];
+        element.textContent = values[key] === "Unavailable" ? "—" : values[key];
         element.classList.remove("loading");
         element.classList.toggle("unavailable", values[key] === "Unavailable");
 
@@ -240,12 +231,9 @@
     totalPlaying.textContent = allAvailable ? formatCount(total) : "Unavailable";
 
     if (anyAvailable) {
-      const time = new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit"
-      });
+      const time = new Date(timestamp).toLocaleString();
 
-      statsStatus.textContent = `Roblox statistics updated ${time} · Refreshes every 45 seconds${allAvailable ? "" : " · Some data unavailable"}`;
+      statsStatus.textContent = `${Date.now()-timestamp > 900000 ? "Older Roblox snapshot from" : "Roblox snapshot from"} ${time} · Checks every 45 seconds${allAvailable ? "" : " · Some data unavailable"}`;
     } else {
       statsStatus.textContent = "Live Roblox statistics are currently unavailable. Game links still work.";
     }
@@ -254,60 +242,48 @@
   }
 
   async function refreshStats() {
-  if (!STATS_ENDPOINT || refreshing || document.hidden) return;
+    if (!STATS_ENDPOINT || refreshing || document.hidden) return;
 
-  refreshing = true;
-  let snapshot = null;
+    refreshing = true;
+    let timestamp;
 
-  try {
-    const response = await fetch(STATS_ENDPOINT, {
-      credentials: "omit",
-      cache: "no-store",
-      signal: AbortSignal.timeout(12000)
-    });
-
-    if (!response.ok) throw new Error("Statistics unavailable");
-
-    const result = await response.json();
-    const updatedAt = Date.parse(result.updatedAt);
-
-    if (!Array.isArray(result.games) || !Number.isFinite(updatedAt)) {
-      throw new Error("Invalid statistics");
+    if (!stats.size) {
+      cards.forEach(card => {
+        card.querySelectorAll("[data-stat]").forEach(element => {
+          element.textContent = "Loading…";
+          element.classList.add("loading");
+        });
+      });
     }
 
-    if (Date.now() - updatedAt > 15 * 60 * 1000) {
-      throw new Error("Statistics are outdated");
-    }
+    try {
+      const response = await fetch(STATS_ENDPOINT, {
+        credentials: "omit",
+        cache: "no-store",
+        signal: AbortSignal.timeout(12000)
+      });
 
-    stats.clear();
+      if (!response.ok) throw new Error("Statistics unavailable");
 
-    result.games.forEach(game => {
-      if (game && projects.some(project => project.placeId === String(game.placeId))) {
-        stats.set(String(game.placeId), game);
-      }
-    });
+      const result = await response.json();
+      if (!Array.isArray(result.games)) throw new Error("Invalid response");
 
-    snapshot = result;
-  } catch {
-    stats.clear();
-  } finally {
-    refreshing = false;
-    renderStats();
+      timestamp = Date.parse(result.updatedAt);
+      if (!Number.isFinite(timestamp)) throw new Error("Missing update time");
+      stats.clear();
 
-    const hasData = [...stats.values()].some(game =>
-      isCount(game.playing) ||
-      isCount(game.visits) ||
-      isCount(game.upVotes)
-    );
-
-    if (snapshot && hasData) {
-      const time = new Date(snapshot.updatedAt).toLocaleString();
-
-      statsStatus.textContent =
-        `Roblox snapshot: ${time} · GitHub updates approximately every 5 minutes.`;
+      result.games.forEach(game => {
+        if (game && projects.some(project => project.placeId === String(game.placeId))) {
+          stats.set(String(game.placeId), game);
+        }
+      });
+    } catch {
+      stats.clear();
+    } finally {
+      refreshing = false;
+      renderStats(timestamp);
     }
   }
-}
 
   search.addEventListener("input", renderCollection);
   filter.addEventListener("change", renderCollection);
@@ -320,7 +296,6 @@
     search.focus();
   });
 
-  document.querySelector("#year").textContent = new Date().getFullYear();
 
   window.addEventListener("hashchange", navigate);
 
@@ -334,3 +309,5 @@
 
   setInterval(refreshStats, REFRESH_MS);
 })();
+
+
