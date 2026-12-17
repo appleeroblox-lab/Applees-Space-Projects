@@ -65,6 +65,36 @@
     return isCount(value) ? numberFormat.format(value) : "Unavailable";
   }
 
+  let checkingWeb = false;
+  async function refreshWeb() {
+    if (checkingWeb || document.hidden || document.body.dataset.page !== "games") return;
+    checkingWeb = true;
+    const card = cards.get("web");
+    const note = card.querySelector(".count-note");
+    try {
+      const response = await fetch("https://zwtcytzaozysxiqixihk.supabase.co/rest/v1/rpc/tzg_studio_counts", {
+        headers: { apikey: "sb_publishable_QdcLjF1SXWWHMZsQveySoA_Vl1Tk2dt" },
+        credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(10000)
+      });
+      if (!response.ok) throw new Error("Counts unavailable");
+      const data = await response.json();
+      if (!["offline","online","guests"].every(key => Number.isSafeInteger(data[key]) && data[key] >= 0)
+          || data.guests > data.online) throw new Error("Invalid counts");
+      card.querySelectorAll("[data-count]").forEach(el => {
+        el.textContent = data[el.dataset.count].toLocaleString("en");
+      });
+      stats.set("web", { playing: data.online });
+      note.textContent = "Online includes guests. Offline counts registered accounts.";
+    } catch {
+      stats.delete("web");
+      card.querySelectorAll("[data-count]").forEach(el => el.textContent = "—");
+      note.textContent = "Player counts unavailable. Retrying automatically.";
+    } finally {
+      checkingWeb = false;
+      if (sort.value === "playing") renderCollection();
+    }
+  }
+
   function navigate() {
     const routes = ["home", "games", "about", "contact", "privacy", "terms"];
     let route = location.hash.replace(/^#\/?/, "");
@@ -88,6 +118,7 @@
     });
 
     document.body.dataset.page = route;
+    refreshWeb();
 
     const prefix = route === "home" ? "" : `${route[0].toUpperCase()}${route.slice(1)} — `;
     document.title = `${prefix}Applee Studios`;
@@ -116,7 +147,7 @@
     const development = project.status === "development";
     const action = development ? "View" : "Play";
     const platform = project.placeId === "web"
-      ? '<span>◎ Web</span><span>Stats unavailable</span>'
+      ? '<span>◎ Web</span><span>Offline <b data-count="offline">—</b></span><span>Online <b data-count="online">—</b></span><span>Guests <b data-count="guests">—</b></span>'
       : `<span><i aria-hidden="true"></i>Roblox</span>
          <span><b data-stat="playing">—</b> Playing</span>
          <span><b data-stat="visits">—</b> Visits</span>
@@ -129,7 +160,7 @@
         </div>
         <p>${project.description}</p>
         <div class="metrics">${platform}</div>
-        ${project.placeId === "web" ? "" : '<details><summary>Votes</summary><span class="votes"></span></details>'}
+        ${project.placeId === "web" ? '<p class="count-note">Checking player counts…</p>' : '<details><summary>Votes</summary><span class="votes"></span></details>'}
       </div>
       <a class="btn ${development ? 'gray' : ''}" href="${project.url}" target="_blank" rel="noopener noreferrer" aria-label="${action} ${project.name}">${action} ${development ? '›' : '→'}</a>`;
     cards.set(project.placeId, card);
@@ -247,7 +278,7 @@
     refreshing = true;
     let timestamp;
 
-    if (!stats.size) {
+    if (![...stats.keys()].some(id => id !== "web")) {
       cards.forEach(card => {
         card.querySelectorAll("[data-stat]").forEach(element => {
           element.textContent = "Loading…";
@@ -270,7 +301,7 @@
 
       timestamp = Date.parse(result.updatedAt);
       if (!Number.isFinite(timestamp)) throw new Error("Missing update time");
-      stats.clear();
+      projects.forEach(({placeId}) => { if (placeId !== "web") stats.delete(placeId); });
 
       result.games.forEach(game => {
         if (game && projects.some(project => project.placeId === String(game.placeId))) {
@@ -278,7 +309,7 @@
         }
       });
     } catch {
-      stats.clear();
+      projects.forEach(({placeId}) => { if (placeId !== "web") stats.delete(placeId); });
     } finally {
       refreshing = false;
       renderStats(timestamp);
@@ -300,13 +331,14 @@
   window.addEventListener("hashchange", navigate);
 
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) refreshStats();
+    if (!document.hidden) { refreshStats(); refreshWeb(); }
   });
 
   navigate();
   renderCollection();
   refreshStats();
 
+  setInterval(refreshWeb, REFRESH_MS);
   setInterval(refreshStats, REFRESH_MS);
 })();
 

@@ -55,10 +55,6 @@ small{color:#69b7ff;font-weight:bold;display:block;margin-bottom:8px}
 .panel strong,.links{display:flex;margin-top:10px}
 .channels a{display:flex;justify-content:space-between;padding:20px 0;border-bottom:1px solid #383c43}
 .channels a:after{content:"↗";color:#68b6ff}
-fieldset{margin:0;padding:0;border:0;min-width:0}
-fieldset label,fieldset button{display:block;margin-top:16px}
-fieldset input,textarea{display:block;width:100%;margin-top:6px;resize:vertical}
-:disabled.btn{background:#394758;cursor:default;color:#ced8e4}
 footer{border-top:1px solid #34383f}
 footer .wrap{padding:26px 0;gap:12px 22px}
 footer span{margin-right:auto}
@@ -100,3 +96,5 @@ article img[src$="TZG2_Page.webp"]{object-position:center bottom}
 .btn{background-color:#076bd1}
 .btn.gray{background-color:#3b4047}
 .btn.gray:hover{background-color:#4d5765}
+.contact-info{max-width:680px;margin-top:32px}
+.count-note{font-size:13px;margin:6px 0 0;color:#bdc7d4}
