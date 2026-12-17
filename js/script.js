@@ -66,32 +66,50 @@
   }
 
   let checkingWeb = false;
+  let webSnapshot = null;
+  let webFailed = false;
+
+  function validPresence(data) {
+    return data && Number.isFinite(Date.parse(data.updatedAt)) &&
+      ["offline", "online", "guests"].every(key => Number.isSafeInteger(data[key]) && data[key] >= 0);
+  }
+
+  function displayPresence() {
+    const card = cards.get("web");
+    const note = card.querySelector(".count-note");
+    const data = webSnapshot;
+    if (!data) {
+      note.textContent = "Waiting for player counts. Retrying automatically.";
+      return;
+    }
+    card.querySelectorAll("[data-count]").forEach(el => {
+      el.textContent = data[el.dataset.count].toLocaleString("en");
+    });
+    stats.set("web", { playing: data.online + data.guests });
+    const time = new Date(data.updatedAt).toLocaleString();
+    note.textContent = "Offline and Online count registered accounts. Guests are online visitors." +
+      (webFailed ? " Last snapshot: " + time : "");
+    if (sort.value === "playing") renderCollection();
+  }
+
   async function refreshWeb() {
     if (checkingWeb || document.hidden || document.body.dataset.page !== "games") return;
     checkingWeb = true;
-    const card = cards.get("web");
-    const note = card.querySelector(".count-note");
     try {
-      const response = await fetch("https://zwtcytzaozysxiqixihk.supabase.co/rest/v1/rpc/tzg_studio_counts", {
+      const response = await fetch("https://zwtcytzaozysxiqixihk.supabase.co/rest/v1/rpc/tzg_studio_presence", {
         headers: { apikey: "sb_publishable_QdcLjF1SXWWHMZsQveySoA_Vl1Tk2dt" },
         credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(10000)
       });
       if (!response.ok) throw new Error("Counts unavailable");
       const data = await response.json();
-      if (!["offline","online","guests"].every(key => Number.isSafeInteger(data[key]) && data[key] >= 0)
-          || data.guests > data.online) throw new Error("Invalid counts");
-      card.querySelectorAll("[data-count]").forEach(el => {
-        el.textContent = data[el.dataset.count].toLocaleString("en");
-      });
-      stats.set("web", { playing: data.online });
-      note.textContent = "Online includes guests. Offline counts registered accounts.";
+      if (!validPresence(data)) throw new Error("Invalid counts");
+      webSnapshot = data;
+      webFailed = false;
     } catch {
-      stats.delete("web");
-      card.querySelectorAll("[data-count]").forEach(el => el.textContent = "—");
-      note.textContent = "Player counts unavailable. Retrying automatically.";
+      webFailed = true;
     } finally {
       checkingWeb = false;
-      if (sort.value === "playing") renderCollection();
+      displayPresence();
     }
   }
 
@@ -299,6 +317,11 @@
       const result = await response.json();
       if (!Array.isArray(result.games)) throw new Error("Invalid response");
 
+      if (validPresence(result.web) &&
+          (!webSnapshot || Date.parse(result.web.updatedAt) > Date.parse(webSnapshot.updatedAt))) {
+        webSnapshot = result.web;
+        if (webFailed) displayPresence();
+      }
       timestamp = Date.parse(result.updatedAt);
       if (!Number.isFinite(timestamp)) throw new Error("Missing update time");
       projects.forEach(({placeId}) => { if (placeId !== "web") stats.delete(placeId); });

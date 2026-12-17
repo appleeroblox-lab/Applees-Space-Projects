@@ -159,6 +159,19 @@ jobs:
               "games": games,
           }
 
+          # Keep a same-origin fallback if the browser cannot reach Supabase.
+          try:
+              request = urllib.request.Request(
+                  "https://zwtcytzaozysxiqixihk.supabase.co/rest/v1/rpc/tzg_studio_presence",
+                  headers={"apikey": "sb_publishable_QdcLjF1SXWWHMZsQveySoA_Vl1Tk2dt"},
+              )
+              with urllib.request.urlopen(request, timeout=10) as response:
+                  presence = json.load(response)
+              if all(valid_count(presence.get(k)) for k in ("online", "offline", "guests")):
+                  snapshot["web"] = {k: presence[k] for k in ("online", "offline", "guests", "updatedAt")}
+          except Exception as error:
+              print(f"::warning::Web presence snapshot unavailable: {error}")
+
           (output / "stats.json").write_text(
               json.dumps(snapshot, indent=2),
               encoding="utf-8",
