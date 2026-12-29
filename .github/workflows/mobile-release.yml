@@ -1,0 +1,25 @@
+name: Publish TZG Mobile 0.1.5
+on:
+  push:
+    branches: [mobile-apk-v0.1.5]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Assemble and verify the signed Android package
+        run: |
+          cat android/part-?? > TZG-Mobile-0.1.5.apk
+          echo '9a10d101edb2e6eaffda64e5878167c97f1b0587b44811ffcaa242d5bb87eb33  TZG-Mobile-0.1.5.apk' | sha256sum -c -
+      - name: Publish the verified APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create mobile-v0.1.5 TZG-Mobile-0.1.5.apk --target "$GITHUB_SHA" --prerelease \
+            --title "The Zero Gravity Mobile Edition 0.1.5" \
+            --notes "Android only (ARM64, Android 7.1 or later). Development build with Guest Mode. SHA-256 9a10d101edb2e6eaffda64e5878167c97f1b0587b44811ffcaa242d5bb87eb33."
