@@ -30,6 +30,15 @@
       url: "https://www.roblox.com/games/132650472829217/Text-To-Speech-Test"
     },
     {
+      placeId: "mobile",
+      name: "The Zero Gravity Mobile Edition",
+      image: "images/TZG-Mobile.png",
+      status: "development",
+      description: "Pilot your ship and explore planets in Guest Mode. This early build may contain bugs.",
+      version: "0.1.5",
+      url: "https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v0.1.5/TZG-Mobile-0.1.5.apk"
+    },
+    {
       placeId: "web",
       name: "The Zero Gravity Web Edition",
       image: "images/web.webp",
@@ -162,6 +171,24 @@
 
   function createCard(project) {
     const card = document.createElement("article");
+    if (project.placeId === "mobile") {
+      card.innerHTML = `
+        <img src="${project.image}" alt="A spacecraft flying above the orbital paths in The Zero Gravity" loading="lazy">
+        <div>
+          <div class="title"><h2>${project.name}</h2>
+            <span class="badge gray">In Development</span>
+          </div>
+          <p>${project.description}</p>
+          <div class="metrics">
+            <span><strong>Android Only</strong></span>
+            <span>Version ${project.version}</span>
+            <span>ARM64 APK · 188.8 MB</span>
+          </div>
+        </div>
+        <a class="btn" href="${project.url}" download="TZG-Mobile-${project.version}.apk" aria-label="Download ${project.name} for Android">Download ↓</a>`;
+      cards.set(project.placeId, card);
+      return card;
+    }
     const development = project.status === "development";
     const action = development ? "View" : "Play";
     const platform = project.placeId === "web"
@@ -232,7 +259,7 @@
 
     projects.forEach(project => {
       const card = cards.get(project.placeId);
-      if (project.placeId === "web") return;
+      if (project.placeId === "web" || project.placeId === "mobile") return;
       const data = stats.get(project.placeId) || {};
 
       const validVotes = isCount(data.upVotes) && isCount(data.downVotes);
