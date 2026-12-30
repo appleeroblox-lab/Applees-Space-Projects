@@ -4,6 +4,7 @@
   const STATS_ENDPOINT = "./stats.json";
   const REFRESH_MS = 45000;
   const MOBILE_VERSION = "0.1.10";
+  const mobileUrl = version => `https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v${version}/TZG-Mobile-${version}.apk`;
 
   const projects = [
     {
@@ -35,11 +36,11 @@
       name: "The Zero Gravity Mobile Edition",
       image: "images/TZG-Mobile.png",
       status: "development",
-      description: "Pilot your ship and explore planets in Guest Mode. This early build may contain bugs.",
+      description: "Pilot your ship and explore planets in Guest Mode. Already installed? Open the new APK and tap Update to keep your game.",
       version: MOBILE_VERSION,
       bytes: 163408065,
       sha256: "8526f3b6802da412227f172d173ecf779db6f068794a3dc64126aed88b35f17c",
-      url: `https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v${MOBILE_VERSION}/TZG-Mobile-${MOBILE_VERSION}.apk`
+      url: mobileUrl(MOBILE_VERSION)
     },
     {
       placeId: "web",
@@ -148,6 +149,7 @@
     });
 
     document.body.dataset.page = route;
+    if (route === "games") refreshMobile();
     refreshWeb();
 
     const prefix = route === "home" ? "" : `${route[0].toUpperCase()}${route.slice(1)} — `;
@@ -250,6 +252,39 @@
   }
 
   projects.forEach(project => grid.append(createCard(project)));
+
+  // Refresh only the small release record. The APK is fetched only on a click.
+  let readingMobile = false;
+  async function refreshMobile() {
+    if (readingMobile || document.hidden || document.body.dataset.page !== "games") return;
+    readingMobile = true;
+    try {
+      const response = await fetch("js/mobile.json?t=" + Date.now(), {
+        credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(8000)
+      });
+      if (!response.ok) return;
+      const {version, bytes, sha256} = await response.json();
+      if (typeof version !== "string" || !/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(version) ||
+          !Number.isSafeInteger(bytes) || bytes <= 0 ||
+          typeof sha256 !== "string" || !/^[a-f0-9]{64}$/.test(sha256)) return;
+      const index = projects.findIndex(p => p.placeId === "mobile");
+      const current = projects[index];
+      const displayed = current.version.split(".").map(Number);
+      const incoming = version.split(".").map(Number);
+      const part = incoming.findIndex((n, i) => n !== displayed[i]);
+      if (part < 0 || incoming[part] < displayed[part]) return;
+      const updated = {...current, version, bytes, sha256, url: mobileUrl(version)};
+      const previous = cards.get("mobile");
+      const replacement = createCard(updated);
+      replacement.hidden = previous.hidden;
+      previous.replaceWith(replacement);
+      projects[index] = updated;
+    } catch {
+      // Keep the last verified link when the connection is unavailable.
+    } finally {
+      readingMobile = false;
+    }
+  }
 
   function renderCollection() {
     const term = search.value.trim().toLowerCase();
@@ -418,13 +453,17 @@
   window.addEventListener("hashchange", navigate);
 
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) { refreshStats(); refreshWeb(); }
+    if (!document.hidden) { refreshStats(); refreshWeb(); refreshMobile(); }
   });
 
   navigate();
   renderCollection();
   refreshStats();
 
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) refreshMobile();
+  });
+  setInterval(refreshMobile, 5 * 60 * 1000);
   setInterval(refreshWeb, REFRESH_MS);
   setInterval(refreshStats, REFRESH_MS);
 })();
