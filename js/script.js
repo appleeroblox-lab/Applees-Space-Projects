@@ -35,8 +35,8 @@
       image: "images/TZG-Mobile.png",
       status: "development",
       description: "Pilot your ship and explore planets in Guest Mode. This early build may contain bugs.",
-      version: "0.1.6",
-      url: "https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v0.1.6/TZG-Mobile-0.1.6.apk"
+      version: "0.1.7",
+      url: "https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v0.1.7/TZG-Mobile-0.1.7.apk"
     },
     {
       placeId: "web",

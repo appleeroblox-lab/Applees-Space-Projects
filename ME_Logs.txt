@@ -1,6 +1,5 @@
-0.1.6
-• Check for updates from Login or More.
-• Tap a celestial label to target a body and see its distance.
-• New warp tunnel, launch countdown and walking dust.
-• Improved clouds, login trails and day/night clock.
-• Simplified flight menu and removed the Unity splash.
+0.1.7
+• Body labels track the camera every frame. Small white target corners stay behind the ship and HUD.
+• Warp widens your view. The ship banks through tunnel bends with wing trails and a white fade.
+• Each footstep kicks up one puff of dust at ground level.
+• Update checks now try multiple sources for release notes.
