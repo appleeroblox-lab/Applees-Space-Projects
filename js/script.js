@@ -3,7 +3,7 @@
 (() => {
   const STATS_ENDPOINT = "./stats.json";
   const REFRESH_MS = 45000;
-  const MOBILE_VERSION = "0.1.9";
+  const MOBILE_VERSION = "0.1.10";
 
   const projects = [
     {
@@ -37,8 +37,8 @@
       status: "development",
       description: "Pilot your ship and explore planets in Guest Mode. This early build may contain bugs.",
       version: MOBILE_VERSION,
-      bytes: 162621550,
-      sha256: "2f1d0504839dd6d1a981d276960cc8a31534eb44c27a87557fd05de4d3da8fcc",
+      bytes: 163408065,
+      sha256: "8526f3b6802da412227f172d173ecf779db6f068794a3dc64126aed88b35f17c",
       url: `https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v${MOBILE_VERSION}/TZG-Mobile-${MOBILE_VERSION}.apk`
     },
     {

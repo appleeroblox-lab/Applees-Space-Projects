@@ -1,3 +1,11 @@
+0.1.10
+• Choose Smooth, Balanced, HD, HDR, Ultra HDR or Extreme HDR. The game recommends a preset for your device.
+• Set the FPS limit separately from graphics quality. Available choices depend on your screen’s refresh rate.
+• Adaptive Performance can lower detail during slow frames without changing your selected preset.
+• Oceans now have moving waves, shoreline foam, wakes and reflections. Underwater views include depth tint, light rays and caustics.
+• Sunlight and shadows follow the visible star. High-altitude terrain, atmospheres, rings, black holes and ship effects have been updated.
+• Higher settings may increase heat and reduce FPS. Try Smooth or Balanced if your phone struggles.
+
 0.1.9
 • Body names stay above their worlds as you rotate the camera in flight or on the Universe Map. More labels appear from the surface.
 • The speed bar now shows live warp speed in space and through interstellar tunnels.
