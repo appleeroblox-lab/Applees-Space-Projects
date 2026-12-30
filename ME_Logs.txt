@@ -1,0 +1,6 @@
+0.1.6
+• Check for updates from Login or More.
+• Tap a celestial label to target a body and see its distance.
+• New warp tunnel, launch countdown and walking dust.
+• Improved clouds, login trails and day/night clock.
+• Simplified flight menu and removed the Unity splash.

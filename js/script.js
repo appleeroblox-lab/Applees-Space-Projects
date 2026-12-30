@@ -35,8 +35,8 @@
       image: "images/TZG-Mobile.png",
       status: "development",
       description: "Pilot your ship and explore planets in Guest Mode. This early build may contain bugs.",
-      version: "0.1.5",
-      url: "https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v0.1.5/TZG-Mobile-0.1.5.apk"
+      version: "0.1.6",
+      url: "https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v0.1.6/TZG-Mobile-0.1.6.apk"
     },
     {
       placeId: "web",
@@ -182,7 +182,8 @@
           <div class="metrics">
             <span><strong>Android Only</strong></span>
             <span>Version ${project.version}</span>
-            <span>ARM64 APK · 188.8 MB</span>
+            <span>ARM64 APK · 173.5 MB</span>
+            <a href="ME_Logs.txt" style="color:inherit">Release notes</a>
           </div>
         </div>
         <a class="btn" href="${project.url}" download="TZG-Mobile-${project.version}.apk" aria-label="Download ${project.name} for Android">Download ↓</a>`;

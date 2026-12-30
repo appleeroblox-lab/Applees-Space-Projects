@@ -53,6 +53,7 @@ jobs:
               "favicon.ico",
               "robots.txt",
               "sitemap.xml",
+              "ME_Logs.txt",
           ]:
               source = Path(name)
 
