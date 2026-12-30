@@ -1,4 +1,8 @@
-0.1.8
-• This Android update uses a release APK and lets Android choose the install location.
-• Keep your current game installed. Open TZG-Mobile-0.1.8.apk in Downloads and tap Update.
-• If Android reports an invalid package, use “Check a downloaded APK” on the studio’s Games page to check your copy.
+0.1.9
+• Body names stay above their worlds as you rotate the camera in flight or on the Universe Map. More labels appear from the surface.
+• The speed bar now shows live warp speed in space and through interstellar tunnels.
+• Distances scale beyond Gm through Tm, Pm, Em, Zm, Ym, Rm and Qm.
+• Land appears below 800 m on airless worlds too. Landing checks the surface under the ship, including below sea level on dry worlds.
+• Hourglass now shows ocean, islands and clouds when seen from Second Hand.
+• Adaptive resolution and other switch labels wrap on narrow screens.
+• Press Android Back to open the exit menu in any scene. Press Back again or tap Exit to quit. Cancel keeps you in the game.
