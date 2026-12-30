@@ -24,7 +24,14 @@ jobs:
               src=re.search(r'<script defer src="([^"]+)"',html)[1]
               script=read(root+src)
               print('PUBLIC',src,re.search(r'const MOBILE_VERSION = "([^"]+)"',script)[1])
-              print('PUBLIC normal notes',read(root+'ME_Logs.txt').splitlines()[0])
+              fresh=read(root+'?mobile=0.1.10-r1')
+              assert 'js/script.js?v=mobile-0110-refresh' in fresh
+              current=read(root+'js/script.js?v=mobile-0110-refresh')
+              assert 'refreshMobile()' in current and 'js/mobile.json?t=' in current
+              record=json.loads(read(root+'js/mobile.json?t='+str(time.time_ns())))
+              assert record == {"version":"0.1.10","bytes":163408065,"sha256":"8526f3b6802da412227f172d173ecf779db6f068794a3dc64126aed88b35f17c"}
+              print('PUBLIC release verified',record['version'],record['bytes'])
+              assert read(root+'ME_Logs.txt').splitlines()[0] == '0.1.10'
               for host in [root, 'https://cdn.jsdelivr.net/gh/appleeroblox-lab/Applees-Space-Projects@main/','https://raw.githubusercontent.com/appleeroblox-lab/Applees-Space-Projects/main/']:
                   try:
                       print('PUBLIC feed',host,read(host+'ME_Logs.txt?t='+str(int(time.time()))).splitlines()[0])
