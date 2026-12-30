@@ -3,6 +3,7 @@
 (() => {
   const STATS_ENDPOINT = "./stats.json";
   const REFRESH_MS = 45000;
+  const MOBILE_VERSION = "0.1.8";
 
   const projects = [
     {
@@ -35,8 +36,10 @@
       image: "images/TZG-Mobile.png",
       status: "development",
       description: "Pilot your ship and explore planets in Guest Mode. This early build may contain bugs.",
-      version: "0.1.7",
-      url: "https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v0.1.7/TZG-Mobile-0.1.7.apk"
+      version: MOBILE_VERSION,
+      bytes: 162621550,
+      sha256: "79439d3fe4f9e947ff03f3a8bdfad87dc23554d787b46777c6ab17a405b7d62b",
+      url: `https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v${MOBILE_VERSION}/TZG-Mobile-${MOBILE_VERSION}.apk`
     },
     {
       placeId: "web",
@@ -169,6 +172,17 @@
     if (!options.hidden) search.focus();
   });
 
+  async function checkApk(file, project) {
+    if (file.size !== project.bytes) {
+      return `This file is the wrong size for version ${project.version}. Wait for the download to finish or download it again.`;
+    }
+    const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+    const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+    return hex === project.sha256
+      ? `Verified. This matches version ${project.version}. Open the APK in Downloads and tap Update or Install.`
+      : "This file differs from the published APK. Download a fresh copy before installing.";
+  }
+
   function createCard(project) {
     const card = document.createElement("article");
     if (project.placeId === "mobile") {
@@ -180,13 +194,35 @@
           </div>
           <p>${project.description}</p>
           <div class="metrics">
-            <span><strong>Android Only</strong></span>
+            <span><strong>Android 7.1+ · ARM64</strong></span>
             <span>Version ${project.version}</span>
-            <span>ARM64 APK · 173.5 MB</span>
-            <a href="ME_Logs.txt" style="color:inherit">Release notes</a>
+            <span>APK · ${(project.bytes / 1e6).toFixed(1)} MB</span>
+            <a href="ME_Logs.txt?v=${project.version}" style="color:inherit">Release notes</a>
           </div>
+          <details>
+            <summary>Check a downloaded APK</summary>
+            <p class="count-note">Choose the ${project.version} APK to check it on this device. Your file stays here.</p>
+            <input type="file" accept=".apk,application/vnd.android.package-archive,application/octet-stream" aria-label="Choose a TZG Mobile APK to verify">
+            <p class="count-note" role="status"></p>
+          </details>
         </div>
         <a class="btn" href="${project.url}" download="TZG-Mobile-${project.version}.apk" aria-label="Download ${project.name} for Android">Download ↓</a>`;
+      const picker = card.querySelector('input[type="file"]');
+      const result = card.querySelector('[role="status"]');
+      picker.addEventListener("change", async () => {
+        const file = picker.files[0];
+        if (!file) return;
+        picker.disabled = true;
+        result.textContent = "Checking the file…";
+        try {
+          result.textContent = await checkApk(file, project);
+        } catch {
+          result.textContent = "Couldn’t check this file. Try another browser or download a fresh copy.";
+        } finally {
+          picker.value = "";
+          picker.disabled = false;
+        }
+      });
       cards.set(project.placeId, card);
       return card;
     }
@@ -392,5 +428,3 @@
   setInterval(refreshWeb, REFRESH_MS);
   setInterval(refreshStats, REFRESH_MS);
 })();
-
-

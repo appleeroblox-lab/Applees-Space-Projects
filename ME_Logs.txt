@@ -1,5 +1,4 @@
-0.1.7
-• Body labels track the camera every frame. Small white target corners stay behind the ship and HUD.
-• Warp widens your view. The ship banks through tunnel bends with wing trails and a white fade.
-• Each footstep kicks up one puff of dust at ground level.
-• Update checks now try multiple sources for release notes.
+0.1.8
+• This Android update uses a release APK and lets Android choose the install location.
+• Keep your current game installed. Open TZG-Mobile-0.1.8.apk in Downloads and tap Update.
+• If Android reports an invalid package, use “Check a downloaded APK” on the studio’s Games page to check your copy.
