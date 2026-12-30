@@ -1,0 +1,53 @@
+name: Publish TZG Mobile 0.1.9
+on:
+  push:
+    branches: [mobile-apk-v0.1.9]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Assemble and verify the signed Android package
+        run: |
+          curl --retry 3 -fsSL https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v0.1.8/TZG-Mobile-0.1.8.apk -o previous.apk
+          echo '79439d3fe4f9e947ff03f3a8bdfad87dc23554d787b46777c6ab17a405b7d62b  previous.apk' | sha256sum -c -
+          cat android/part-?? > payload.bin
+          python3 - <<'PY'
+          import json, zipfile, zlib
+          from pathlib import Path
+          sources = [Path("previous.apk").read_bytes(), Path("payload.bin").read_bytes()]
+          with open("TZG-Mobile-0.1.9.apk", "wb") as output:
+              for source, offset, size in json.loads(Path("android/parts.json").read_text()):
+                  if source == 2:
+                      # Release APKs compress matching assets at level 6 instead of level 1.
+                      data = zlib.decompress(sources[0][offset:offset+size], -15)
+                      compressor = zlib.compressobj(6, zlib.DEFLATED, -15)
+                      output.write(compressor.compress(data) + compressor.flush())
+                  else:
+                      output.write(sources[source][offset:offset+size])
+          with zipfile.ZipFile("TZG-Mobile-0.1.9.apk") as apk:
+              bad_file = apk.testzip()
+              if bad_file is not None:
+                  raise RuntimeError(f"Invalid APK entry {bad_file}")
+          PY
+          echo '2f1d0504839dd6d1a981d276960cc8a31534eb44c27a87557fd05de4d3da8fcc  TZG-Mobile-0.1.9.apk' | sha256sum -c -
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          "$tools" verify --verbose --print-certs TZG-Mobile-0.1.9.apk | tee signature.txt
+          grep -Fx 'Number of signers: 1' signature.txt
+          grep -E ' certificate SHA-256 digest: f5b398498b3d4764675a5b1daf7c8903934c58edfa0530777ed93c0b0c7f90f9$' signature.txt
+      - name: Publish the verified APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create mobile-v0.1.9 TZG-Mobile-0.1.9.apk --target "$GITHUB_SHA" --prerelease \
+            --title "The Zero Gravity Mobile Edition 0.1.9" \
+            --notes "Body names stay above planets as the camera turns. Warp speed is visible during local and tunnel travel. Distances use larger units beyond Gm. Airless worlds show Land below 800 m, and the ship checks the surface under its hull. Hourglass has visible ocean detail from Second Hand. Adaptive resolution wraps on small screens. Android Back opens an exit confirmation in every scene.
+          
+          Android 7.1 or later, ARM64. Keep your game installed, open TZG-Mobile-0.1.9.apk and choose Update. [Check a downloaded APK](https://appleeroblox-lab.github.io/Applees-Space-Projects/#/games).
+          
+          SHA-256 2f1d0504839dd6d1a981d276960cc8a31534eb44c27a87557fd05de4d3da8fcc"
