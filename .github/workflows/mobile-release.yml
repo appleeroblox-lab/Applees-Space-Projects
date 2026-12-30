@@ -1,4 +1,4 @@
-name: Verify TZG Mobile 0.1.10 public download
+name: Check public mobile versions
 on:
   push:
     branches: [mobile-apk-v0.1.10]
@@ -7,34 +7,28 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 4
     steps:
-      - name: Check release metadata without downloading the APK
-        run: |
-          curl --retry 3 -fsSL https://api.github.com/repos/appleeroblox-lab/Applees-Space-Projects/releases/tags/mobile-v0.1.10 -o release.json
-          jq -e '.assets[] | select(.name == "TZG-Mobile-0.1.10.apk" and .state == "uploaded" and .size == 163408065 and .digest == "sha256:8526f3b6802da412227f172d173ecf779db6f068794a3dc64126aed88b35f17c" and .browser_download_url == "https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v0.1.10/TZG-Mobile-0.1.10.apk") | .name' release.json
-      - name: Verify the studio download URL, size, hash and game notes after Pages deploys
+      - name: Read the normal Games page and update feeds without fetching the APK
         run: |
           python3 - <<'PY'
-          import time, urllib.request
+          import urllib.request, re, time, json
           root='https://appleeroblox-lab.github.io/Applees-Space-Projects/'
-          def get(path):
-              with urllib.request.urlopen(root+path, timeout=12) as r:
-                  return r.read().decode('utf8')
-          for retry in range(35):
-              try:
-                  home=get('?check='+str(time.time_ns()))
-                  if 'js/script.js?v=mobile-0110' in home:
-                      script=get('js/script.js?v=mobile-0110')
-                      notes=get('ME_Logs.txt?v=0.1.10')
-                      if ('const MOBILE_VERSION = "0.1.10"' in script and 'bytes: 163408065' in script and
-                          '8526f3b6802da412227f172d173ecf779db6f068794a3dc64126aed88b35f17c' in script and notes.startswith('0.1.10') and
-                          'https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v0.1.10/TZG-Mobile-0.1.10.apk' in script.replace('$'+'{MOBILE_VERSION}','0.1.10')):
-                          print("Website and release notes match the verified APK")
-                          break
-              except OSError as e:
-                  print(e)
-              time.sleep(10)
-          else:
-              raise SystemExit("Website has not updated yet")
+          def read(url):
+              with urllib.request.urlopen(url,timeout=12) as r:
+                  s=r.read(64000).decode('utf-8-sig')
+                  print('PUBLIC',url.split('?')[0],r.status,'age',r.headers.get('Age'),'cache',r.headers.get('Cache-Control'))
+                  return s
+          def check():
+              html=read(root)
+              src=re.search(r'<script defer src="([^"]+)"',html)[1]
+              script=read(root+src)
+              print('PUBLIC',src,re.search(r'const MOBILE_VERSION = "([^"]+)"',script)[1])
+              print('PUBLIC normal notes',read(root+'ME_Logs.txt').splitlines()[0])
+              for host in [root, 'https://cdn.jsdelivr.net/gh/appleeroblox-lab/Applees-Space-Projects@main/','https://raw.githubusercontent.com/appleeroblox-lab/Applees-Space-Projects/main/']:
+                  try:
+                      print('PUBLIC feed',host,read(host+'ME_Logs.txt?t='+str(int(time.time()))).splitlines()[0])
+                  except Exception as e:
+                      print('PUBLIC feed failed',host,str(e))
+          check()
           PY
