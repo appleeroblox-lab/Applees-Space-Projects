@@ -1,7 +1,7 @@
-0.1.12
-• Jump into water for a splash. Walking through shallow water or along the beach plays a lighter splash. Elevators use solid footsteps even when parked.
-• Jump, run, steering, thrust and speed controls no longer play menu clicks. Tapping a planet name on the Universe Map plays a click and focuses the view on it.
-• Moons follow their planets. Orbits move more slowly, with finer lines as you zoom out.
-• Stars have smooth, untextured surfaces. Their glow faces the camera and stays behind objects. Streetlight beams start at HD. Sun rays start at HDR.
-• Neon lights and streetlights illuminate nearby surfaces, with stronger glow and more lights on higher settings.
-• Plasma trails return on ascent without the reentry flare. Heat fades more gradually along the hull so you can still see the ship’s panels.
+0.1.13
+• Ship and station neon now glows even at idle. Higher graphics settings make the glow brighter and wider. Point lights sit at the centers of the glowing parts.
+• Global Shadow now shows more shadows on the ship, roads and buildings. Lift parts and grass also cast shadows.
+• Hull heat, plasma and nose shine fade smoothly after reentry. The login sun keeps its usual shine across graphics settings.
+• Swim forward to follow the camera angle. Look up to climb or down to dive. Hold Jump to rise, or use Swim Down to descend.
+• Tap Jump at the surface to leap out of the water and land with a bigger splash.
+• Footsteps slow down when you walk slowly. Dry sand now plays sand footsteps, and splashes only play when your feet touch water.
