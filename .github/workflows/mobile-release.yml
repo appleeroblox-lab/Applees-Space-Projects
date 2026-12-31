@@ -29,9 +29,15 @@ jobs:
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           image="system-images;android-$API;google_apis;x86_64"
           sdkmanager "emulator" "$image" > sdk.log || { tail -c 1500 sdk.log; exit 1; }
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd --name tzgtest --package "$image" --force
+          ini=$(find "$HOME" -name tzgtest.ini -type f -print -quit)
+          test -f "$ini" || { avdmanager list avd; exit 1; }
+          export ANDROID_AVD_HOME="$(dirname "$ini")"
+          "$ANDROID_HOME/emulator/emulator" -list-avds
           adb start-server
-          "$ANDROID_HOME/emulator/emulator" -avd tzgtest -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -cores 2 -memory 2048 -camera-back none -camera-front none > emu.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -avd tzgtest -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader -cores 2 -memory 2048 -camera-back none -camera-front none > emu.log 2>&1 &
           pid=$!
           for n in {1..100}; do
             if ! kill -0 "$pid"; then tail -n 24 emu.log; exit 1; fi
