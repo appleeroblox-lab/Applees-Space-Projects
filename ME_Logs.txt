@@ -1,27 +1,7 @@
-0.1.11
-• Hold Jump to jump again each time you land. Grass, rock, cave floors and built surfaces now sound different as you walk.
-• Cave ambience starts at −20 m. Underwater sound follows the camera. Menus use a new pop sound.
-• On a planet or moon, labels show its local family and your chosen target. Labels hide behind the ship and return in the same spot.
-• Planets and moons move on the Universe Map. Orbit colors come from each body’s surface.
-• Launch smoke starts at T−3 seconds and fades for five seconds after liftoff.
-• The nose heats up on ascent. During reentry the glow spreads along the hull, brightest at the nose.
-• Stars appear in front of their glow. The black hole and its disk are visible from Hourglass. The space sky looks sharper.
-• Earth’s night side has a softer atmospheric rim on the login screen. Cave entrances darken at night.
-• Customization panels slide in and out. Settings tabs and buttons have smoother transitions.
-
-0.1.10
-• Choose Smooth, Balanced, HD, HDR, Ultra HDR or Extreme HDR. The game recommends a preset for your device.
-• Set the FPS limit separately from graphics quality. Available choices depend on your screen’s refresh rate.
-• Adaptive Performance can lower detail during slow frames without changing your selected preset.
-• Oceans now have moving waves, shoreline foam, wakes and reflections. Underwater views include depth tint, light rays and caustics.
-• Sunlight and shadows follow the visible star. High-altitude terrain, atmospheres, rings, black holes and ship effects have been updated.
-• Higher settings may increase heat and reduce FPS. Try Smooth or Balanced if your phone struggles.
-
-0.1.9
-• Body names stay above their worlds as you rotate the camera in flight or on the Universe Map. More labels appear from the surface.
-• The speed bar now shows live warp speed in space and through interstellar tunnels.
-• Distances scale beyond Gm through Tm, Pm, Em, Zm, Ym, Rm and Qm.
-• Land appears below 800 m on airless worlds too. Landing checks the surface under the ship, including below sea level on dry worlds.
-• Hourglass now shows ocean, islands and clouds when seen from Second Hand.
-• Adaptive resolution and other switch labels wrap on narrow screens.
-• Press Android Back to open the exit menu in any scene. Press Back again or tap Exit to quit. Cancel keeps you in the game.
+0.1.12
+• Jump into water for a splash. Walking through shallow water or along the beach plays a lighter splash. Elevators use solid footsteps even when parked.
+• Jump, run, steering, thrust and speed controls no longer play menu clicks. Tapping a planet name on the Universe Map plays a click and focuses the view on it.
+• Moons follow their planets. Orbits move more slowly, with finer lines as you zoom out.
+• Stars have smooth, untextured surfaces. Their glow faces the camera and stays behind objects. Streetlight beams start at HD. Sun rays start at HDR.
+• Neon lights and streetlights illuminate nearby surfaces, with stronger glow and more lights on higher settings.
+• Plasma trails return on ascent without the reentry flare. Heat fades more gradually along the hull so you can still see the ship’s panels.
