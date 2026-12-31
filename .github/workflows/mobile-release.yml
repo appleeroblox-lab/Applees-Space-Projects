@@ -1,58 +1,68 @@
-name: Check published Mobile 0.1.11 website and feeds
+name: Android package installation checks
 on:
   push:
     branches: [mobile-apk-v0.1.11]
-permissions:
-  contents: read
+permissions: {}
 jobs:
-  verify:
+  install:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 35]
     steps:
-      - name: Check download metadata and in-game release notes
-        shell: python
+      - name: Fetch the public APKs and verify their hashes
         run: |
-          import urllib.request, json, time, re
-          root='https://appleeroblox-lab.github.io/Applees-Space-Projects/'
-          def read(url):
-              with urllib.request.urlopen(url,timeout=12) as res:
-                  return res.read(65536).decode('utf-8-sig')
-          expected=dict(version='0.1.11',bytes=164147203,sha256='f02d06cc7c9658356e6c697f4e930160c5f3fe26dc65fac2ae45bc498de30455')
-          for attempt in range(12):
-              try:
-                  t='?t='+str(time.time_ns())
-                  html=read(root+t)
-                  src=re.search(r'<script defer src="([^"]+)"',html)[1]
-                  assert src=='js/script.js?v=mobile-0111',src
-                  script=read(root+src)
-                  assert 'MOBILE_VERSION = "0.1.11"' in script and 'refreshMobile()' in script
-                  assert expected['sha256'] in script and str(expected['bytes']) in script
-                  record=json.loads(read(root+'js/mobile.json'+t))
-                  assert record==expected,record
-                  notes=read(root+'ME_Logs.txt'+t)
-                  assert notes.splitlines()[0]=='0.1.11' and 'Jump' in notes and '0.1.10' in notes
-                  print('PUBLIC verified',src,record,notes.splitlines()[0])
-                  break
-              except Exception as e:
-                  print('Waiting for Pages',str(e)[:120])
-                  if attempt==11: raise
-                  time.sleep(10)
-          for item in ['', 'js/mobile.json', 'ME_Logs.txt']:
-              try:
-                  body=read(root+item)
-                  version=re.search(r'<script defer src="([^"]+)"',body)[1] if not item else (json.loads(body)['version'] if item.endswith('json') else body.splitlines()[0])
-                  print('PUBLIC default',item,version)
-              except Exception as e: print('PUBLIC default',str(e)[:100])
-          fallback='https://cdn.jsdelivr.net/gh/appleeroblox-lab/Applees-Space-Projects@main/ME_Logs.txt'
-          if read(fallback+t).splitlines()[0]!='0.1.11':
-              try: print('PUBLIC refresh', read(fallback.replace('cdn.', 'purge.'))[:240])
-              except Exception as e: print('PUBLIC refresh',str(e)[:100])
-          for i in range(10):
-              current=read(fallback+'?t='+str(time.time_ns())).splitlines()[0]
-              if current=='0.1.11': break
-              time.sleep(10)
-          print('PUBLIC jsDelivr',current)
-          for h in ['https://raw.githubusercontent.com/appleeroblox-lab/Applees-Space-Projects/main/', 'https://cdn.jsdelivr.net/gh/appleeroblox-lab/Applees-Space-Projects@main/']:
-              try: print('PUBLIC feed',h,read(h+'ME_Logs.txt'+t).splitlines()[0])
-              except Exception as e: print('PUBLIC fallback',str(e)[:100])
-          assert current=='0.1.11',current
+          set -euo pipefail
+          for version in 0.1.10 0.1.11; do
+            curl --retry 3 -fsSL "https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v$version/TZG-Mobile-$version.apk" -o "$version.apk"
+          done
+          echo '8526f3b6802da412227f172d173ecf779db6f068794a3dc64126aed88b35f17c  0.1.10.apk' | sha256sum -c -
+          echo 'f02d06cc7c9658356e6c697f4e930160c5f3fe26dc65fac2ae45bc498de30455  0.1.11.apk' | sha256sum -c -
+      - name: Start a disposable Android virtual device
+        env:
+          API: ${{ matrix.api }}
+        run: |
+          set -euo pipefail
+          if [[ ! -w /dev/kvm ]]; then sudo setfacl -m "u:$(id -un):rw" /dev/kvm; fi
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          image="system-images;android-$API;google_apis;x86_64"
+          sdkmanager "emulator" "$image" > sdk.log || { tail -c 1500 sdk.log; exit 1; }
+          echo no | avdmanager create avd --name tzgtest --package "$image" --force
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd tzgtest -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -cores 2 -memory 2048 -camera-back none -camera-front none > emu.log 2>&1 &
+          pid=$!
+          for n in {1..100}; do
+            if ! kill -0 "$pid"; then tail -n 24 emu.log; exit 1; fi
+            if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then
+              echo "ANDROID emulator API $(adb shell getprop ro.build.version.sdk) ABIs $(adb shell getprop ro.product.cpu.abilist)"
+              adb shell getprop ro.product.cpu.abilist | grep -q arm64-v8a
+              exit 0
+            fi
+            sleep 3
+          done
+          tail -n 24 emu.log
+          exit 1
+      - name: Check Android upgrade and clean installation on the virtual device
+        shell: bash
+        run: |
+          set -eu
+          pkg=com.appleerobloxlab.tzgmobile
+          function check_install {
+            local version="$1"
+            echo "ANDROID installing $version"
+            adb install -r --no-streaming "$version.apk" || {
+              adb logcat -d -s PackageManager PackageInstallerSession PackageParser installd | tail -n 30
+              return 1
+            }
+            adb shell dumpsys package "$pkg" > package.txt
+            grep -E 'versionCode=|versionName=|primaryCpuAbi=' package.txt
+            grep -F "versionName=$version" package.txt
+          }
+          rc=0
+          check_install 0.1.10 && check_install 0.1.11 && echo 'ANDROID upgrade passed' || rc=1
+          adb uninstall "$pkg" || true
+          check_install 0.1.11 && echo 'ANDROID fresh install passed' || rc=1
+          adb emu kill
+          exit "$rc"
