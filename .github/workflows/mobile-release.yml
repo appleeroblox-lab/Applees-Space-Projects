@@ -43,6 +43,16 @@ jobs:
                   version=re.search(r'<script defer src="([^"]+)"',body)[1] if not item else (json.loads(body)['version'] if item.endswith('json') else body.splitlines()[0])
                   print('PUBLIC default',item,version)
               except Exception as e: print('PUBLIC default',str(e)[:100])
+          fallback='https://cdn.jsdelivr.net/gh/appleeroblox-lab/Applees-Space-Projects@main/ME_Logs.txt'
+          if read(fallback+t).splitlines()[0]!='0.1.11':
+              try: print('PUBLIC refresh', read(fallback.replace('cdn.', 'purge.'))[:240])
+              except Exception as e: print('PUBLIC refresh',str(e)[:100])
+          for i in range(10):
+              current=read(fallback+'?t='+str(time.time_ns())).splitlines()[0]
+              if current=='0.1.11': break
+              time.sleep(10)
+          print('PUBLIC jsDelivr',current)
           for h in ['https://raw.githubusercontent.com/appleeroblox-lab/Applees-Space-Projects/main/', 'https://cdn.jsdelivr.net/gh/appleeroblox-lab/Applees-Space-Projects@main/']:
               try: print('PUBLIC feed',h,read(h+'ME_Logs.txt'+t).splitlines()[0])
               except Exception as e: print('PUBLIC fallback',str(e)[:100])
+          assert current=='0.1.11',current
