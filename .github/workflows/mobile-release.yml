@@ -54,9 +54,12 @@ jobs:
         shell: bash
         run: |
           set -eu
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb wait-for-device
+          test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
           pkg=com.appleerobloxlab.tzgmobile
           function check_install {
-            local version="$1"
+            local version="$1" code="$2"
             echo "ANDROID installing $version"
             adb install -r --no-streaming "$version.apk" || {
               adb logcat -d -s PackageManager PackageInstallerSession PackageParser installd | tail -n 30
@@ -64,11 +67,12 @@ jobs:
             }
             adb shell dumpsys package "$pkg" > package.txt
             grep -E 'versionCode=|versionName=|primaryCpuAbi=' package.txt
-            grep -F "versionName=$version" package.txt
+            grep -Fx "versionName=$version" <(sed 's/^ *//' package.txt) || return 1
+            grep -F "versionCode=$code " package.txt
           }
           rc=0
-          check_install 0.1.10 && check_install 0.1.11 && echo 'ANDROID upgrade passed' || rc=1
-          adb uninstall "$pkg" || true
-          check_install 0.1.11 && echo 'ANDROID fresh install passed' || rc=1
+          check_install 0.1.10 7 && check_install 0.1.11 8 && echo 'ANDROID upgrade passed' || rc=1
+          if adb shell pm list packages | grep -Fx "package:$pkg"; then adb uninstall "$pkg"; fi
+          check_install 0.1.11 8 && echo 'ANDROID fresh install passed' || rc=1
           adb emu kill
           exit "$rc"
