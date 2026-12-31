@@ -1,0 +1,5 @@
+0.1.15
+• Meet the new white mascot with six expressions fitted to its face. Saved body colors still apply.
+• Home keeps the original game title and adds your saved location, wallet, device status and a compact More menu.
+• Open Inventory to browse items, customize your character or open the Universe Map. At Earth Trade you can select stacks to sell and review the total before confirming.
+• Stars are clearer in space and globe view. Reentry heat is concentrated toward the front of the ship.
