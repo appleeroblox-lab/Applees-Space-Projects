@@ -1,5 +1,7 @@
-0.1.15
-• Meet the new white mascot with six expressions fitted to its face. Saved body colors still apply.
-• Home keeps the original game title and adds your saved location, wallet, device status and a compact More menu.
-• Open Inventory to browse items, customize your character or open the Universe Map. At Earth Trade you can select stacks to sell and review the total before confirming.
-• Stars are clearer in space and globe view. Reentry heat is concentrated toward the front of the ship.
+0.1.16
+• Choose Single Player from the new Play menu. Tap the preview to switch modes or cancel during the three-second countdown. Multiplayer is unavailable in Guest Mode.
+• Open the Universe Map from Home without entering gameplay. Sell items directly from your inventory and review the totals before confirming.
+• The mascot has a short, rounded body and arms that move from the shoulders. Customization now shows the whole character with more room around it.
+• Friends lines up with your player panel. Inventory slots are bigger, menus move more smoothly, and the battery shows a charging icon when plugged in.
+• Turn on Gyro Controls to steer your ship with your phone. Calibrate it and adjust pitch, yaw and roll separately. Drag slider handles to change settings.
+• Reduced flicker on distant planets and atmosphere edges, and improved shadows on roads.
