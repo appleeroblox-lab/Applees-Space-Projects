@@ -3,7 +3,7 @@
 (() => {
   const STATS_ENDPOINT = "./stats.json";
   const REFRESH_MS = 45000;
-  const MOBILE_VERSION = "0.1.13";
+  const MOBILE_VERSION = "0.1.14";
   const mobileUrl = version => `https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v${version}/TZG-Mobile-${version}.apk`;
 
   const projects = [
@@ -38,8 +38,8 @@
       status: "development",
       description: "Pilot your ship and explore planets in Guest Mode. Already installed? Open the new APK and tap Update to keep your game.",
       version: MOBILE_VERSION,
-      bytes: 163979661,
-      sha256: "c12fc2fb8ca5300e37c9d3b85932049e97bc53bdbd0ceb03ec8fbc674ba423cf",
+      bytes: 163987853,
+      sha256: "627f0b1737748e533f64a68c9859390d042a3d0b33642d9c4dddafa7a3802a92",
       url: mobileUrl(MOBILE_VERSION)
     },
     {

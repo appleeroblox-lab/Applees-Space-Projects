@@ -1,7 +1,4 @@
-0.1.13
-• Ship and station neon now glows even at idle. Higher graphics settings make the glow brighter and wider. Point lights sit at the centers of the glowing parts.
-• Global Shadow now shows more shadows on the ship, roads and buildings. Lift parts and grass also cast shadows.
-• Hull heat, plasma and nose shine fade smoothly after reentry. The login sun keeps its usual shine across graphics settings.
-• Swim forward to follow the camera angle. Look up to climb or down to dive. Hold Jump to rise, or use Swim Down to descend.
-• Tap Jump at the surface to leap out of the water and land with a bigger splash.
-• Footsteps slow down when you walk slowly. Dry sand now plays sand footsteps, and splashes only play when your feet touch water.
+0.1.14
+• Roads, buildings, grass and ships are easier to see at night, including areas between streetlights.
+• Shaded surfaces are easier to distinguish during the day. Sunlit areas keep their usual exposure.
+• Streetlights and ship neon have softer halos and less glare. Higher graphics settings still give them a stronger glow.
