@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Applee Studios</title>
+<meta name="description" content="Explore The Zero Gravity on Roblox, play Web Edition in your browser, or download Mobile Edition for Android. Meet Applee, the solo developer behind Applee Studios.">
+<meta property="og:title" content="Applee Studios">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Space games for Roblox, Android, and the web, made by Applee.">
+<meta property="og:url" content="https://appleeroblox-lab.github.io/Applees-Space-Projects/">
+<meta property="og:image" content="https://appleeroblox-lab.github.io/Applees-Space-Projects/images/TZG2_Page.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="images/Logo.webp">
+<link rel="stylesheet" href="css/style.css">
+<script defer src="js/script.js?v=mobile-0118"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="wrap">
+<a class="brand" href="#/home"><img src="images/Logo.webp" width="70" height="70" alt="">Applee Studios</a>
+<nav aria-label="Main"><a href="#/home" data-route="home">Home</a><a href="#/games" data-route="games">Games</a><a href="#/about" data-route="about">About</a><a href="#/contact" data-route="contact">Contact</a></nav>
+</div></header>
+<main class="wrap" id="content" tabindex="-1">
+<section id="home">
+<div class="hero">
+<div><h1>Applee Studios</h1>
+<p>Hi, I’m Applee. I make space exploration games for Roblox, Android, and the web, including The Zero Gravity series.</p>
+<a class="btn" href="#/games">Explore Games →</a></div>
+<img src="images/TZG2_Page.webp" width="840" height="473" alt="The Zero Gravity 2 — a rocket flying past Earth">
+</div>
+<h2>In development</h2>
+<p><a href="#/games">The Zero Gravity 2</a> is the next game in the series. Follow development on <a href="https://discord.gg/rPdRRHSkmw">Discord</a>.</p>
+<article><img src="images/web.webp" alt="A red planet under the Milky Way" loading="lazy">
+<div><small>Featured game</small><h2>The Zero Gravity Web Edition</h2><p>Launch your ship and explore the solar system right in your browser.</p></div>
+<a class="btn" href="https://applees-tzg-web-edition.space/">Play Web Edition →</a></article>
+</section>
+<section id="games" hidden>
+<div class="intro"><div><h1>Games</h1><p>Explore space games and experimental projects developed by <a href="#/about">Applee.</a></p></div>
+<button id="toggle" aria-controls="options" aria-expanded="false">Search &amp; filter</button></div>
+<div id="options" hidden><div class="toolbar">
+          <label class="search">
+            <span class="sr-only">Search games</span>
+            <input id="search" type="search" placeholder="Search games…" autocomplete="off">
+          </label>
+
+          <label>
+            <span class="sr-only">Filter projects</span>
+            <select id="filter">
+              <option value="all">All projects</option>
+              <option value="public">Public</option>
+              <option value="development">In development</option>
+            </select>
+          </label>
+
+          <label>
+            <span class="sr-only">Sort projects</span>
+            <select id="sort">
+              <option value="featured">Featured first</option>
+              <option value="name">Name A–Z</option>
+              <option value="playing">Most active</option>
+              <option value="visits">Most visited</option>
+            </select>
+          </label>
+        </div>
+
+        <p id="result-count" class="result-count" role="status"></p>
+
+        </div>
+<div id="game-grid"></div>
+<p id="empty" hidden>No matching games. <button id="reset">Clear filters</button></p>
+<p class="note">Roblox players at last update · <strong id="total-playing">—</strong><br><span id="stats-status" role="status"></span></p>
+</section>
+<section id="about" hidden>
+<h1>About Us</h1>
+<p>Applee Studios is an independent game studio making space games and small experiments for Roblox, Android, and the web.</p>
+<div class="split">
+<div><img class="wide" src="images/web.webp" loading="lazy" alt="View of the stars from Web Edition">
+<h2>Our Mission</h2><p>We want players to see a distant planet, fly there and find out what it looks like from the ground. That idea drives The Zero Gravity series.</p></div>
+<div class="panel"><small>Developer</small><h2>Applee</h2><strong>Founder and Solo Developer</strong>
+<p>I build the flight controls, design the worlds and menus, and manage each project from the first prototype to release.</p>
+<h3>Community</h3><div class="links"><a href="https://discord.gg/rPdRRHSkmw" target="_blank" rel="noopener noreferrer">Discord</a><a href="https://www.youtube.com/@Rb_Unity_Dev_Ae" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://www.roblox.com/share/g/35584497" target="_blank" rel="noopener noreferrer">Roblox Group</a><a href="https://github.com/appleeroblox-lab" target="_blank" rel="noopener noreferrer">GitHub</a></div></div>
+</div></section>
+<section id="contact" hidden>
+<h1>Contact</h1><p>Have a question or spotted a bug? Reach Applee through the studio’s Discord server.</p>
+<div class="contact-info"><div><h2>Contact Information</h2><div class="channels"><a href="https://discord.gg/rPdRRHSkmw" target="_blank" rel="noopener noreferrer">Discord</a><a href="https://www.youtube.com/@Rb_Unity_Dev_Ae" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://www.roblox.com/share/g/35584497" target="_blank" rel="noopener noreferrer">Roblox Group</a><a href="https://github.com/appleeroblox-lab" target="_blank" rel="noopener noreferrer">GitHub</a></div></div>
+</div></section>
+<section id="privacy" hidden><h1>Privacy Policy</h1><p>This site loads game statistics from GitHub Pages. Search and filters run in your browser. The Games page requests aggregate player counts from Supabase. No player names or IDs are returned.</p><p>Hosting requests are subject to the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>. Games and external community sites have their own privacy policies.</p></section>
+<section id="terms" hidden><h1>Terms of Service</h1><p>Use this site to discover Applee Studios projects and community channels. Game availability and statistics can change between updates.</p><p>When you visit a game or join a community, follow the rules and terms of that service. For questions, <a href="#/contact">contact Applee Studios</a>.</p></section>
+<noscript>Enable JavaScript to browse all projects and view Roblox statistics.</noscript>
+</main>
+<footer><div class="wrap"><span>© 2026 Applee Studios</span><a href="https://discord.gg/rPdRRHSkmw" target="_blank" rel="noopener noreferrer">Discord</a><a href="https://www.youtube.com/@Rb_Unity_Dev_Ae" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://www.roblox.com/share/g/35584497" target="_blank" rel="noopener noreferrer">Roblox Group</a><a href="https://github.com/appleeroblox-lab" target="_blank" rel="noopener noreferrer">GitHub</a><a href="#/privacy">Privacy Policy</a><a href="#/terms">Terms of Service</a><a href="#/contact">Contact</a></div></footer>
+</body></html>

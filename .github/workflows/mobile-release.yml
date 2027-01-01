@@ -1,0 +1,228 @@
+name: Publish TZG Mobile 0.1.18
+on:
+  push:
+    branches: [mobile-apk-v0.1.18]
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 35]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Assemble and verify the signed Android package
+        run: |
+          set -euo pipefail
+          curl --retry 3 -fsSL https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v0.1.17/TZG-Mobile-0.1.17.apk -o previous.apk
+          echo 'c144a629cc4e13ce9c332b982a61a94a7f40ca6c09daaf33eff4530ae11fd0e0  previous.apk' | sha256sum -c -
+          cat android/part-??? > payload.bin
+          python3 - <<'PY'
+          import json, zipfile
+          from pathlib import Path
+          sources = [Path("previous.apk").read_bytes(), Path("payload.bin").read_bytes()]
+          with open("TZG-Mobile-0.1.18.apk", "wb") as output:
+              for source, offset, size in json.loads(Path("android/parts.json").read_text()):
+                  output.write(sources[source][offset:offset+size])
+          with zipfile.ZipFile("TZG-Mobile-0.1.18.apk") as apk:
+              bad_file = apk.testzip()
+              if bad_file is not None:
+                  raise RuntimeError(f"Invalid APK entry {bad_file}")
+          PY
+          echo 'b9eae3c40bb996ef37d2df687694eb826ce2dea393fe9e49f197543a233e9965  TZG-Mobile-0.1.18.apk' | sha256sum -c -
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          bt=$(dirname "$tools")
+          "$bt/zipalign" -c -P 16 4 TZG-Mobile-0.1.18.apk
+          "$bt/aapt" dump badging TZG-Mobile-0.1.18.apk > badging.txt
+          grep -F "package: name='com.appleerobloxlab.tzgmobile' versionCode='15' versionName='0.1.18'" badging.txt
+          "$tools" verify --verbose --print-certs TZG-Mobile-0.1.18.apk | tee signature.txt
+          grep -E 'Verified using v2 scheme .*: true' signature.txt
+          grep -E 'Verified using v3 scheme .*: true' signature.txt
+          grep -Fx 'Number of signers: 1' signature.txt
+          grep -E ' certificate SHA-256 digest: f5b398498b3d4764675a5b1daf7c8903934c58edfa0530777ed93c0b0c7f90f9$' signature.txt
+          cp previous.apk 0.1.17.apk
+          cp TZG-Mobile-0.1.18.apk 0.1.18.apk
+      - name: Start a disposable Android virtual device
+        env:
+          API: ${{ matrix.api }}
+        run: |
+          set -euo pipefail
+          if [[ ! -w /dev/kvm ]]; then sudo setfacl -m "u:$(id -un):rw" /dev/kvm; fi
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          image="system-images;android-$API;google_apis;x86_64"
+          sdkmanager "emulator" "$image" > sdk.log || { tail -c 1500 sdk.log; exit 1; }
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --name tzgtest --package "$image" --force
+          ini=$(find "$HOME" -name tzgtest.ini -type f -print -quit)
+          test -f "$ini" || { avdmanager list avd; exit 1; }
+          export ANDROID_AVD_HOME="$(dirname "$ini")"
+          "$ANDROID_HOME/emulator/emulator" -list-avds
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd tzgtest -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader -cores 2 -memory 2048 -camera-back none -camera-front none > emu.log 2>&1 &
+          pid=$!
+          for n in {1..100}; do
+            if ! kill -0 "$pid"; then tail -n 24 emu.log; exit 1; fi
+            if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then
+              echo "ANDROID emulator API $(adb shell getprop ro.build.version.sdk) ABIs $(adb shell getprop ro.product.cpu.abilist)"
+              adb shell getprop ro.product.cpu.abilist | grep -q arm64-v8a
+              exit 0
+            fi
+            sleep 3
+          done
+          tail -n 24 emu.log
+          exit 1
+      - name: Check Android upgrade and clean installation on the virtual device
+        shell: bash
+        run: |
+          set -eu
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb wait-for-device
+          test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+          pkg=com.appleerobloxlab.tzgmobile
+          function check_install {
+            local version="$1" code="$2"
+            echo "ANDROID installing $version"
+            adb install -r --no-streaming "$version.apk" || {
+              adb logcat -d -s PackageManager PackageInstallerSession PackageParser installd | tail -n 30
+              return 1
+            }
+            adb shell dumpsys package "$pkg" > package.txt
+            grep -E 'versionCode=|versionName=|primaryCpuAbi=' package.txt
+            grep -Fx "versionName=$version" <(sed 's/^ *//' package.txt) || return 1
+            grep -F "versionCode=$code " package.txt
+          }
+          rc=0
+          check_install 0.1.17 14 && check_install 0.1.18 15 && echo 'ANDROID upgrade passed' || rc=1
+          if adb shell pm list packages | grep -Fx "package:$pkg"; then adb uninstall "$pkg"; fi
+          check_install 0.1.18 15 && echo 'ANDROID fresh install passed' || rc=1
+          adb emu kill
+          exit "$rc"
+  publish:
+    needs: install
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Assemble and verify the signed Android package
+        run: |
+          set -euo pipefail
+          curl --retry 3 -fsSL https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v0.1.17/TZG-Mobile-0.1.17.apk -o previous.apk
+          echo 'c144a629cc4e13ce9c332b982a61a94a7f40ca6c09daaf33eff4530ae11fd0e0  previous.apk' | sha256sum -c -
+          cat android/part-??? > payload.bin
+          python3 - <<'PY'
+          import json, zipfile
+          from pathlib import Path
+          sources = [Path("previous.apk").read_bytes(), Path("payload.bin").read_bytes()]
+          with open("TZG-Mobile-0.1.18.apk", "wb") as output:
+              for source, offset, size in json.loads(Path("android/parts.json").read_text()):
+                  output.write(sources[source][offset:offset+size])
+          with zipfile.ZipFile("TZG-Mobile-0.1.18.apk") as apk:
+              bad_file = apk.testzip()
+              if bad_file is not None:
+                  raise RuntimeError(f"Invalid APK entry {bad_file}")
+          PY
+          echo 'b9eae3c40bb996ef37d2df687694eb826ce2dea393fe9e49f197543a233e9965  TZG-Mobile-0.1.18.apk' | sha256sum -c -
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          bt=$(dirname "$tools")
+          "$bt/zipalign" -c -P 16 4 TZG-Mobile-0.1.18.apk
+          "$bt/aapt" dump badging TZG-Mobile-0.1.18.apk > badging.txt
+          grep -F "package: name='com.appleerobloxlab.tzgmobile' versionCode='15' versionName='0.1.18'" badging.txt
+          "$tools" verify --verbose --print-certs TZG-Mobile-0.1.18.apk | tee signature.txt
+          grep -E 'Verified using v2 scheme .*: true' signature.txt
+          grep -E 'Verified using v3 scheme .*: true' signature.txt
+          grep -Fx 'Number of signers: 1' signature.txt
+          grep -E ' certificate SHA-256 digest: f5b398498b3d4764675a5b1daf7c8903934c58edfa0530777ed93c0b0c7f90f9$' signature.txt
+      - name: Publish the verified APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create mobile-v0.1.18 TZG-Mobile-0.1.18.apk --target "$GITHUB_SHA" --prerelease \
+            --title "The Zero Gravity Mobile Edition 0.1.18" \
+            --notes-file android/notes.md
+      - name: Verify the published download on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file=TZG-Mobile-0.1.18.apk
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/mobile-v0.1.18" --jq '.assets[] | [.name, .size, .digest, .state] | @tsv'
+          curl --retry 3 --retry-all-errors -fsSL "https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v0.1.18/$file" -o public.apk
+          echo 'b9eae3c40bb996ef37d2df687694eb826ce2dea393fe9e49f197543a233e9965  public.apk' | sha256sum -c -
+          test "$(stat -c %s public.apk)" = "167941241"
+# Website verification for this release
+  website:
+    needs: publish
+    permissions:
+      contents: write
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: release
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          path: studio
+      - name: Update only the verified download, website cache key and current release notes
+        working-directory: studio
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for f in index.html js/script.js js/mobile.json ME_Logs.txt; do
+            test "$(git rev-parse HEAD:"$f")" = "$(git -C ../release rev-parse HEAD:"$f")"
+            cp "../release/android/website/$f" "$f"
+          done
+          git add -- index.html js/script.js js/mobile.json ME_Logs.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update studio download and current release notes for TZG Mobile 0.1.18"
+          git push origin HEAD:main
+          gh workflow run website.yml --ref main
+      - name: Verify live website, normal and refreshed feeds
+        working-directory: studio
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import urllib.request, time, json
+          site="https://appleeroblox-lab.github.io/Applees-Space-Projects/"
+          feeds=[site, "https://raw.githubusercontent.com/appleeroblox-lab/Applees-Space-Projects/main/", "https://cdn.jsdelivr.net/gh/appleeroblox-lab/Applees-Space-Projects@main/"]
+          files=["index.html","js/script.js","js/mobile.json","ME_Logs.txt"]
+          urls={(site+f+q,f) for f in files for q in ["","?v=mobile-0118"]}
+          urls.update((base+"ME_Logs.txt"+q,"ME_Logs.txt") for base in feeds for q in ["","?v=0.1.18"])
+          stamp="?t="+str(int(time.time()))
+          urls.update((base+"ME_Logs.txt"+stamp,"ME_Logs.txt") for base in feeds)
+          urls.add((site+"js/mobile.json"+stamp,"js/mobile.json"))
+          urls.add((site,"index.html"))
+          for i in range(36):
+              if i in [2,12,22]:
+                  try: urllib.request.urlopen(feeds[-1].replace("cdn.","purge." )+"ME_Logs.txt",timeout=10).read()
+                  except Exception as e: print(e)
+              for url,f in list(urls):
+                  try:
+                      live=urllib.request.urlopen(url,timeout=12).read().decode('utf-8-sig').replace('\r','').strip()
+                      expected=Path(f).read_text(encoding='utf-8-sig').strip()
+                      if live==expected or (f=="index.html" and "js/script.js?v=mobile-0118" in live):
+                          print('Verified',url,flush=True)
+                          urls.remove((url,f))
+                  except Exception as e: print(e)
+              if not urls: break
+              print('Waiting on',len(urls),flush=True)
+              time.sleep(18)
+          assert not urls,urls
+          PY
+
