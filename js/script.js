@@ -3,7 +3,7 @@
 (() => {
   const STATS_ENDPOINT = "./stats.json";
   const REFRESH_MS = 45000;
-  const MOBILE_VERSION = "0.1.18";
+  const MOBILE_VERSION = "0.1.19";
   const mobileUrl = version => `https://github.com/appleeroblox-lab/Applees-Space-Projects/releases/download/mobile-v${version}/TZG-Mobile-${version}.apk`;
 
   const projects = [
@@ -36,10 +36,10 @@
       name: "The Zero Gravity Mobile Edition",
       image: "images/TZG-Mobile.png",
       status: "development",
-      description: "Pilot your ship and explore planets in Guest Mode. Already installed? Open the new APK and tap Update to keep your game.",
+      description: "Sign in to explore, mine and chat. Internet required. Guest saves stay on this device and do not transfer to a new account. Install as an update to keep local data.",
       version: MOBILE_VERSION,
-      bytes: 167941241,
-      sha256: "b9eae3c40bb996ef37d2df687694eb826ce2dea393fe9e49f197543a233e9965",
+      bytes: 184723003,
+      sha256: "5fe73cbac042c578a4b465078171aa59309f6b16e59ab25171adc9e615b415a4",
       url: mobileUrl(MOBILE_VERSION)
     },
     {
@@ -200,6 +200,7 @@
             <span>Version ${project.version}</span>
             <span>APK · ${(project.bytes / 1e6).toFixed(1)} MB</span>
             <a href="ME_Logs.txt?v=${project.version}" style="color:inherit">Release notes</a>
+            <a href="assets/mobile/privacy.html" style="color:inherit">Privacy</a>
           </div>
           <details>
             <summary>Check a downloaded APK</summary>
